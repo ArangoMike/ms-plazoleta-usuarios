@@ -1,61 +1,47 @@
-<br />
-<div align="center">
-<h3 align="center">PRAGMA POWER-UP</h3>
-  <p align="center">
-    In this challenge you are going to design the backend of a system that centralizes the services and orders of a restaurant chain that has different branches in the city.
-  </p>
-</div>
+# ms-plazoleta-usuarios
 
-### Built With
+Microservicio de **usuarios y roles** del reto *Plazoleta de comidas* (Pragma).
+Gestiona la creación de usuarios (administrador, propietario, empleado, cliente) y la autenticación.
 
-* ![Java](https://img.shields.io/badge/java-%23ED8B00.svg?style=for-the-badge&logo=java&logoColor=white)
-* ![Spring](https://img.shields.io/badge/Spring-6DB33F?style=for-the-badge&logo=spring&logoColor=white)
-* ![Gradle](https://img.shields.io/badge/Gradle-02303A.svg?style=for-the-badge&logo=Gradle&logoColor=white)
-* ![MySQL](https://img.shields.io/badge/MySQL-00000F?style=for-the-badge&logo=mysql&logoColor=white)
+## Stack
+- Java 21 · Spring Boot 4.2 · Gradle 9
+- PostgreSQL 18 (Docker)
+- Spring Data JPA · MapStruct · Lombok
+- OpenAPI / Swagger (springdoc)
+- JUnit 5 · Mockito · JaCoCo
 
+## Arquitectura
+Arquitectura hexagonal (puertos y adaptadores):
 
-<!-- GETTING STARTED -->
-## Getting Started
+```
+domain/          → modelo, casos de uso y puertos (api / spi). Sin dependencias de frameworks.
+application/     → DTOs, handlers y mappers. Orquesta entre infraestructura y dominio.
+infrastructure/  → adaptadores: REST (entrada), JPA (salida), configuración.
+```
 
-To get a local copy up and running follow these steps.
+## Cómo correrlo
+**Requisitos:** JDK 21 y Docker Desktop.
 
-### Prerequisites
-
-* JDK 11 [https://jdk.java.net/java-se-ri/11](https://jdk.java.net/java-se-ri/11)
-* Gradle [https://gradle.org/install/](https://gradle.org/install/)
-* MySQL [https://dev.mysql.com/downloads/installer/](https://dev.mysql.com/downloads/installer/)
-
-### Recommended Tools
-* IntelliJ Community [https://www.jetbrains.com/idea/download/](https://www.jetbrains.com/idea/download/)
-* Postman [https://www.postman.com/downloads/](https://www.postman.com/downloads/)
-
-### Installation
-
-1. Clone the repo
-2. Change directory
-   ```sh
-   cd power-up-arquetipo
+1. Copiar `.env.example` a `.env` y completar los valores.
+2. Levantar la base de datos:
    ```
-3. Create a new database in MySQL called powerup
-4. Update the database connection settings 
-   ```yml
-   # src/main/resources/application.yml   
-   spring:
-      datasource:
-          url: jdbc:mysql://localhost/powerup
-          username: root
-          password: 1234
+   docker compose up -d
    ```
+3. Compilar y ejecutar pruebas:
+   ```
+   ./gradlew build
+   ```
+4. Ejecutar la aplicación (`UsuariosApplication`) y abrir:
+   http://localhost:8081/swagger-ui.html
 
-<!-- USAGE -->
-## Usage
+Reporte de cobertura: `build/reports/jacoco/test/html/index.html`
 
-1. Right-click the class PowerUpApplication and choose Run
-2. Open [http://localhost:8081/swagger-ui/index.html](http://localhost:8081/swagger-ui/index.html) in your web browser
+## Decisiones técnicas
+- **PostgreSQL en lugar de MySQL:** el reto permite cualquiera de los dos. El cambio solo afecta la capa `infrastructure`, el dominio no depende del motor.
+- **Java 21 y Spring Boot 4.2:** versiones LTS/vigentes con soporte, en lugar de las del arquetipo base (Java 11, Boot 2.7).
+- **Credenciales por variables de entorno:** ningún secreto se versiona. `.env` está ignorado y `.env.example` sirve de plantilla.
+- **`open-in-view` desactivado:** la persistencia no se filtra hasta la capa web.
 
-<!-- ROADMAP -->
-## Tests
-
-- Right-click the test folder and choose Run tests with coverage
-
-
+## Flujo de trabajo
+- Una rama por historia de usuario (`feature/HU-XX-descripcion`), integrada por Pull Request.
+- Commits con [Conventional Commits](https://www.conventionalcommits.org/es/).
