@@ -40,7 +40,7 @@ dependencies {
 	runtimeOnly 'org.postgresql:postgresql'
 
 	implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:${springdocVersion}"
-
+	implementation 'org.springframework.security:spring-security-crypto'
 	implementation "org.mapstruct:mapstruct:${mapstructVersion}"
 	compileOnly 'org.projectlombok:lombok'
 	annotationProcessor 'org.projectlombok:lombok'
