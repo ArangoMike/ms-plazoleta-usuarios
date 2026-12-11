@@ -1,6 +1,6 @@
 spring:
   application:
-    name: ms-plazoleta-usuarios
+    name: ms-plazoleta-users
   config:
     import: optional:file:.env[.properties]
   datasource:
@@ -9,8 +9,12 @@ spring:
     password: ${DB_PASSWORD}
   jpa:
     open-in-view: false
+    defer-datasource-initialization: true
     hibernate:
       ddl-auto: update
+  sql:
+    init:
+      mode: always
 
 server:
   port: 8081
