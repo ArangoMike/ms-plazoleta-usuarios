@@ -1,9 +1,11 @@
 package com.pragma.plazoleta.users.infrastructure.configuration;
 
 import com.pragma.plazoleta.users.domain.api.ICreateOwnerServicePort;
+import com.pragma.plazoleta.users.domain.api.IGetUserServicePort;
 import com.pragma.plazoleta.users.domain.spi.IPasswordEncoderPort;
 import com.pragma.plazoleta.users.domain.spi.IUserPersistencePort;
 import com.pragma.plazoleta.users.domain.usecase.CreateOwnerUseCase;
+import com.pragma.plazoleta.users.domain.usecase.GetUserUseCase;
 import com.pragma.plazoleta.users.infrastructure.out.jpa.adapter.UserJpaAdapter;
 import com.pragma.plazoleta.users.infrastructure.out.jpa.mapper.IUserEntityMapper;
 import com.pragma.plazoleta.users.infrastructure.out.jpa.repository.IRoleRepository;
@@ -41,5 +43,10 @@ public class BeanConfiguration {
     @Bean
     public ICreateOwnerServicePort createOwnerServicePort() {
         return new CreateOwnerUseCase(userPersistencePort(), passwordEncoderPort(), clock());
+    }
+
+    @Bean
+    public IGetUserServicePort getUserServicePort() {
+        return new GetUserUseCase(userPersistencePort());
     }
 }

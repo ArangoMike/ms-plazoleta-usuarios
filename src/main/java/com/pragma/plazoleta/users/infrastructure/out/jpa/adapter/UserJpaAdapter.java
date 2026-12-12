@@ -9,6 +9,8 @@ import com.pragma.plazoleta.users.infrastructure.out.jpa.repository.IRoleReposit
 import com.pragma.plazoleta.users.infrastructure.out.jpa.repository.IUserRepository;
 import lombok.RequiredArgsConstructor;
 
+import java.util.Optional;
+
 @RequiredArgsConstructor
 public class UserJpaAdapter implements IUserPersistencePort {
 
@@ -32,5 +34,10 @@ public class UserJpaAdapter implements IUserPersistencePort {
         return roleRepository.findByName(user.getRole().name())
                 .orElseThrow(() -> new IllegalStateException(
                         "Role not configured in database: " + user.getRole()));
+    }
+
+    @Override
+    public Optional<User> findById(Long id) {
+        return userRepository.findById(id).map(userEntityMapper::toUser);
     }
 }
