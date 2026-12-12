@@ -1,6 +1,6 @@
 package com.pragma.plazoleta.users.domain.usecase;
 
-import com.pragma.plazoleta.users.domain.api.IUserServicePort;
+import com.pragma.plazoleta.users.domain.api.ICreateOwnerServicePort;
 import com.pragma.plazoleta.users.domain.exception.EmailAlreadyExistsException;
 import com.pragma.plazoleta.users.domain.exception.UnderageUserException;
 import com.pragma.plazoleta.users.domain.model.Role;
@@ -12,7 +12,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.Period;
 
-public class UserUseCase implements IUserServicePort {
+public class CreateOwnerUseCase implements ICreateOwnerServicePort {
 
     private static final int MINIMUM_AGE = 18;
 
@@ -20,9 +20,9 @@ public class UserUseCase implements IUserServicePort {
     private final IPasswordEncoderPort passwordEncoderPort;
     private final Clock clock;
 
-    public UserUseCase(IUserPersistencePort userPersistencePort,
-                       IPasswordEncoderPort passwordEncoderPort,
-                       Clock clock) {
+    public CreateOwnerUseCase(IUserPersistencePort userPersistencePort,
+                              IPasswordEncoderPort passwordEncoderPort,
+                              Clock clock) {
         this.userPersistencePort = userPersistencePort;
         this.passwordEncoderPort = passwordEncoderPort;
         this.clock = clock;

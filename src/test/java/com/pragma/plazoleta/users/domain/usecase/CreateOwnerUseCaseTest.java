@@ -26,7 +26,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class UserUseCaseTest {
+class CreateOwnerUseCaseTest {
 
     private static final Clock FIXED_CLOCK =
             Clock.fixed(Instant.parse("2026-12-10T12:00:00Z"), ZoneOffset.UTC);
@@ -36,11 +36,11 @@ class UserUseCaseTest {
     @Mock
     private IPasswordEncoderPort passwordEncoderPort;
 
-    private UserUseCase userUseCase;
+    private CreateOwnerUseCase createOwnerUseCase;
 
     @BeforeEach
     void setUp() {
-        userUseCase = new UserUseCase(userPersistencePort, passwordEncoderPort, FIXED_CLOCK);
+        createOwnerUseCase = new CreateOwnerUseCase(userPersistencePort, passwordEncoderPort, FIXED_CLOCK);
     }
 
     @Test
@@ -51,7 +51,7 @@ class UserUseCaseTest {
         when(userPersistencePort.saveUser(any(User.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        User result = userUseCase.createOwner(user);
+        User result = createOwnerUseCase.createOwner(user);
 
         assertEquals(Role.OWNER, result.getRole());
         assertEquals("bcrypt-hash", result.getPassword());
@@ -65,7 +65,7 @@ class UserUseCaseTest {
         when(userPersistencePort.saveUser(any(User.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        User result = userUseCase.createOwner(user);
+        User result = createOwnerUseCase.createOwner(user);
 
         assertEquals(Role.OWNER, result.getRole());
     }
@@ -74,7 +74,7 @@ class UserUseCaseTest {
     void createOwner_whenUnderage_throwsExceptionAndDoesNotTouchPersistence() {
         User user = userBornOn(LocalDate.of(2008, 12, 11));
 
-        assertThrows(UnderageUserException.class, () -> userUseCase.createOwner(user));
+        assertThrows(UnderageUserException.class, () -> createOwnerUseCase.createOwner(user));
 
         verifyNoInteractions(userPersistencePort, passwordEncoderPort);
     }
@@ -84,7 +84,7 @@ class UserUseCaseTest {
         User user = userBornOn(LocalDate.of(1995, 5, 20));
         when(userPersistencePort.existsByEmail(user.getEmail())).thenReturn(true);
 
-        assertThrows(EmailAlreadyExistsException.class, () -> userUseCase.createOwner(user));
+        assertThrows(EmailAlreadyExistsException.class, () -> createOwnerUseCase.createOwner(user));
 
         verify(userPersistencePort, never()).saveUser(any());
         verifyNoInteractions(passwordEncoderPort);
