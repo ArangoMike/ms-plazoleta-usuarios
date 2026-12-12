@@ -1,6 +1,7 @@
 package com.pragma.plazoleta.users.domain.usecase;
 
 import com.pragma.plazoleta.users.domain.api.IGetUserServicePort;
+import com.pragma.plazoleta.users.domain.exception.UserNotFoundException;
 import com.pragma.plazoleta.users.domain.model.User;
 import com.pragma.plazoleta.users.domain.spi.IUserPersistencePort;
 
