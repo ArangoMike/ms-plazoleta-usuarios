@@ -14,15 +14,16 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-@Transactional
+@Transactional(readOnly = true)
 public class UserHandler implements IUserHandler {
 
     private final ICreateOwnerServicePort createOwnerServicePort;
+    private final IGetUserServicePort getUserServicePort;
     private final IUserRequestMapper userRequestMapper;
     private final IUserResponseMapper userResponseMapper;
-    private final IGetUserServicePort getUserServicePort;
 
     @Override
+    @Transactional
     public UserResponseDto createOwner(CreateOwnerRequestDto requestDto) {
         User user = userRequestMapper.toUser(requestDto);
         User createdOwner = createOwnerServicePort.createOwner(user);
@@ -30,7 +31,6 @@ public class UserHandler implements IUserHandler {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public UserResponseDto getUserById(Long id) {
         return userResponseMapper.toResponse(getUserServicePort.getUserById(id));
     }
