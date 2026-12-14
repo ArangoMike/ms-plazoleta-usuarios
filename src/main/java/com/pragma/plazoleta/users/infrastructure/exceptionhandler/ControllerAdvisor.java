@@ -2,6 +2,7 @@ package com.pragma.plazoleta.users.infrastructure.exceptionhandler;
 
 import com.pragma.plazoleta.users.domain.exception.EmailAlreadyExistsException;
 import com.pragma.plazoleta.users.domain.exception.UnderageUserException;
+import com.pragma.plazoleta.users.domain.exception.UserNotFoundException;
 import com.pragma.plazoleta.users.infrastructure.exception.NoDataFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -51,6 +52,12 @@ public class ControllerAdvisor {
         log.error("Unexpected error", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Collections.singletonMap(MESSAGE, "Ocurrió un error inesperado, intente más tarde"));
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleUserNotFound(UserNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Collections.singletonMap(MESSAGE, ex.getMessage()));
     }
     
 }

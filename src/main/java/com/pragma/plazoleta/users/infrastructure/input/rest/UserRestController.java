@@ -10,10 +10,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/users")
@@ -33,4 +30,14 @@ public class UserRestController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(userHandler.createOwner(requestDto));
     }
+
+    @Operation(summary = "Consultar un usuario por id",
+            description = "Usado por otros microservicios, por ejemplo Plazoleta para validar el rol del propietario.")
+    @ApiResponse(responseCode = "200", description = "Usuario encontrado")
+    @ApiResponse(responseCode = "404", description = "El usuario no existe", content = @Content)
+    @GetMapping("/{id}")
+    public ResponseEntity<UserResponseDto> getUserById(@PathVariable Long id) {
+        return ResponseEntity.ok(userHandler.getUserById(id));
+    }
+
 }
