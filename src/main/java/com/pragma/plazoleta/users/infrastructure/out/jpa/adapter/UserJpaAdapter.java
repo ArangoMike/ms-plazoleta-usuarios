@@ -30,14 +30,19 @@ public class UserJpaAdapter implements IUserPersistencePort {
         return userRepository.existsByEmail(email);
     }
 
+    @Override
+    public Optional<User> findById(Long id) {
+        return userRepository.findById(id).map(userEntityMapper::toUser);
+    }
+
+    @Override
+    public Optional<User> findByEmail(String email) {
+        return userRepository.findByEmail(email).map(userEntityMapper::toUser);
+    }
+
     private RoleEntity findRoleEntity(User user) {
         return roleRepository.findByName(user.getRole().name())
                 .orElseThrow(() -> new IllegalStateException(
                         "Role not configured in database: " + user.getRole()));
-    }
-
-    @Override
-    public Optional<User> findById(Long id) {
-        return userRepository.findById(id).map(userEntityMapper::toUser);
     }
 }

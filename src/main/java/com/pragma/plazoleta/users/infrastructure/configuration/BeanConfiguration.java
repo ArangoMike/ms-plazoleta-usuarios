@@ -2,18 +2,23 @@ package com.pragma.plazoleta.users.infrastructure.configuration;
 
 import com.pragma.plazoleta.users.domain.api.ICreateOwnerServicePort;
 import com.pragma.plazoleta.users.domain.api.IGetUserServicePort;
+import com.pragma.plazoleta.users.domain.api.ILoginServicePort;
 import com.pragma.plazoleta.users.domain.spi.IPasswordEncoderPort;
+import com.pragma.plazoleta.users.domain.spi.ITokenGeneratorPort;
 import com.pragma.plazoleta.users.domain.spi.IUserPersistencePort;
 import com.pragma.plazoleta.users.domain.usecase.CreateOwnerUseCase;
 import com.pragma.plazoleta.users.domain.usecase.GetUserUseCase;
+import com.pragma.plazoleta.users.domain.usecase.LoginUseCase;
 import com.pragma.plazoleta.users.infrastructure.out.jpa.adapter.UserJpaAdapter;
 import com.pragma.plazoleta.users.infrastructure.out.jpa.mapper.IUserEntityMapper;
 import com.pragma.plazoleta.users.infrastructure.out.jpa.repository.IRoleRepository;
 import com.pragma.plazoleta.users.infrastructure.out.jpa.repository.IUserRepository;
 import com.pragma.plazoleta.users.infrastructure.out.security.BCryptPasswordEncoderAdapter;
+import com.pragma.plazoleta.users.infrastructure.out.security.JwtTokenGeneratorAdapter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
 
 import java.time.Clock;
 
@@ -24,6 +29,8 @@ public class BeanConfiguration {
     private final IUserRepository userRepository;
     private final IRoleRepository roleRepository;
     private final IUserEntityMapper userEntityMapper;
+    private final JwtEncoder jwtEncoder;
+    private final JwtProperties jwtProperties;
 
     @Bean
     public IUserPersistencePort userPersistencePort() {
@@ -41,6 +48,11 @@ public class BeanConfiguration {
     }
 
     @Bean
+    public ITokenGeneratorPort tokenGeneratorPort() {
+        return new JwtTokenGeneratorAdapter(jwtEncoder, jwtProperties, clock());
+    }
+
+    @Bean
     public ICreateOwnerServicePort createOwnerServicePort() {
         return new CreateOwnerUseCase(userPersistencePort(), passwordEncoderPort(), clock());
     }
@@ -48,5 +60,10 @@ public class BeanConfiguration {
     @Bean
     public IGetUserServicePort getUserServicePort() {
         return new GetUserUseCase(userPersistencePort());
+    }
+
+    @Bean
+    public ILoginServicePort loginServicePort() {
+        return new LoginUseCase(userPersistencePort(), passwordEncoderPort(), tokenGeneratorPort());
     }
 }

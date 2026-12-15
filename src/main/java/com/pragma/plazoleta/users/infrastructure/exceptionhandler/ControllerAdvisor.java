@@ -1,6 +1,7 @@
 package com.pragma.plazoleta.users.infrastructure.exceptionhandler;
 
 import com.pragma.plazoleta.users.domain.exception.EmailAlreadyExistsException;
+import com.pragma.plazoleta.users.domain.exception.InvalidCredentialsException;
 import com.pragma.plazoleta.users.domain.exception.UnderageUserException;
 import com.pragma.plazoleta.users.domain.exception.UserNotFoundException;
 import com.pragma.plazoleta.users.infrastructure.exception.NoDataFoundException;
@@ -41,6 +42,18 @@ public class ControllerAdvisor {
         return ResponseEntity.badRequest().body(Collections.singletonMap(MESSAGE, ex.getMessage()));
     }
 
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidCredentials(InvalidCredentialsException ex) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Collections.singletonMap(MESSAGE, ex.getMessage()));
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleUserNotFound(UserNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Collections.singletonMap(MESSAGE, ex.getMessage()));
+    }
+
     @ExceptionHandler(EmailAlreadyExistsException.class)
     public ResponseEntity<Map<String, String>> handleEmailAlreadyExists(EmailAlreadyExistsException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -53,11 +66,4 @@ public class ControllerAdvisor {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Collections.singletonMap(MESSAGE, "Ocurrió un error inesperado, intente más tarde"));
     }
-
-    @ExceptionHandler(UserNotFoundException.class)
-    public ResponseEntity<Map<String, String>> handleUserNotFound(UserNotFoundException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(Collections.singletonMap(MESSAGE, ex.getMessage()));
-    }
-    
 }
