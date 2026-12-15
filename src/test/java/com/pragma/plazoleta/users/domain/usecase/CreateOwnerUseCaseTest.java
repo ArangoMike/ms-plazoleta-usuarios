@@ -1,9 +1,11 @@
 package com.pragma.plazoleta.users.domain.usecase;
 
+import com.pragma.plazoleta.users.domain.exception.DocumentNumberAlreadyExistsException;
 import com.pragma.plazoleta.users.domain.exception.EmailAlreadyExistsException;
 import com.pragma.plazoleta.users.domain.exception.UnderageUserException;
 import com.pragma.plazoleta.users.domain.model.Role;
 import com.pragma.plazoleta.users.domain.model.User;
+import com.pragma.plazoleta.users.domain.service.UserUniquenessValidator;
 import com.pragma.plazoleta.users.domain.spi.IPasswordEncoderPort;
 import com.pragma.plazoleta.users.domain.spi.IUserPersistencePort;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,13 +42,15 @@ class CreateOwnerUseCaseTest {
 
     @BeforeEach
     void setUp() {
-        createOwnerUseCase = new CreateOwnerUseCase(userPersistencePort, passwordEncoderPort, FIXED_CLOCK);
+        createOwnerUseCase = new CreateOwnerUseCase(userPersistencePort, passwordEncoderPort,
+                new UserUniquenessValidator(userPersistencePort), FIXED_CLOCK);
     }
 
     @Test
     void createOwner_withValidData_assignsOwnerRoleAndEncodesPassword() {
         User user = userBornOn(LocalDate.of(1995, 5, 20));
         when(userPersistencePort.existsByEmail(user.getEmail())).thenReturn(false);
+        when(userPersistencePort.existsByDocumentNumber(user.getDocumentNumber())).thenReturn(false);
         when(passwordEncoderPort.encode("secret123")).thenReturn("bcrypt-hash");
         when(userPersistencePort.saveUser(any(User.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -62,6 +66,7 @@ class CreateOwnerUseCaseTest {
     void createOwner_turning18Today_isValid() {
         User user = userBornOn(LocalDate.of(2008, 12, 10));
         when(userPersistencePort.existsByEmail(any())).thenReturn(false);
+        when(userPersistencePort.existsByDocumentNumber(any())).thenReturn(false);
         when(userPersistencePort.saveUser(any(User.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -90,8 +95,20 @@ class CreateOwnerUseCaseTest {
         verifyNoInteractions(passwordEncoderPort);
     }
 
+    @Test
+    void createOwner_whenDocumentNumberAlreadyExists_throwsExceptionAndDoesNotSave() {
+        User user = userBornOn(LocalDate.of(1995, 5, 20));
+        when(userPersistencePort.existsByEmail(user.getEmail())).thenReturn(false);
+        when(userPersistencePort.existsByDocumentNumber(user.getDocumentNumber())).thenReturn(true);
+
+        assertThrows(DocumentNumberAlreadyExistsException.class, () -> createOwnerUseCase.createOwner(user));
+
+        verify(userPersistencePort, never()).saveUser(any());
+        verifyNoInteractions(passwordEncoderPort);
+    }
+
     private User userBornOn(LocalDate birthDate) {
         return new User(null, "Ana", "Pérez", "1020304050", "+573005698325",
-                birthDate, "ana@correo.com", "secret123", null);
+                birthDate, "ana@correo.com", "secret123", null, null);
     }
 }
