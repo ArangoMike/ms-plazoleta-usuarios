@@ -1,6 +1,7 @@
 package com.pragma.plazoleta.users.domain.spi;
 
-@FunctionalInterface
 public interface IPasswordEncoderPort {
     String encode(String rawPassword);
+
+    boolean matches(String rawPassword, String encodedPassword);
 }
