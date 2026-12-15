@@ -96,6 +96,6 @@ class JwtTokenGeneratorAdapterTest {
 
     private User owner() {
         return new User(7L, "Ana", "Pérez", "1020304050", "+573005698325",
-                null, "ana@correo.com", "hash", Role.OWNER);
+                null, "ana@correo.com", "hash", Role.OWNER, null);
     }
 }
