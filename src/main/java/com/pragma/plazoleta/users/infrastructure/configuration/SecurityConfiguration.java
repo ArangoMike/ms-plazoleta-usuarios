@@ -39,6 +39,7 @@ public class SecurityConfiguration {
             "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**"
     };
 
+    @SuppressWarnings("java:S4502")
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) {
         AuthenticationEntryPoint entryPoint = new JsonAuthenticationEntryPoint();
