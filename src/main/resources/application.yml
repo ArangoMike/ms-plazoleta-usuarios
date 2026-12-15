@@ -22,3 +22,9 @@ server:
 app:
   description: "Microservicio de usuarios - Plazoleta de comidas"
   version: "1.0.0"
+  security:
+    jwt:
+      issuer: ms-plazoleta-users
+      expiration: ${JWT_EXPIRATION:1h}
+      public-key: ${JWT_PUBLIC_KEY_LOCATION:file:keys/public.pem}
+      private-key: ${JWT_PRIVATE_KEY_LOCATION:file:keys/private.pem}
