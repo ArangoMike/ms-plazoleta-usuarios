@@ -1,10 +1,13 @@
 package com.pragma.plazoleta.users.infrastructure.exceptionhandler;
 
+import com.pragma.plazoleta.users.domain.exception.DocumentNumberAlreadyExistsException;
 import com.pragma.plazoleta.users.domain.exception.EmailAlreadyExistsException;
+import com.pragma.plazoleta.users.domain.exception.EmployeeDeletionNotAllowedException;
 import com.pragma.plazoleta.users.domain.exception.InvalidCredentialsException;
 import com.pragma.plazoleta.users.domain.exception.UnderageUserException;
 import com.pragma.plazoleta.users.domain.exception.UserNotFoundException;
 import com.pragma.plazoleta.users.infrastructure.exception.NoDataFoundException;
+import com.pragma.plazoleta.users.infrastructure.exception.UnauthenticatedUserException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -54,9 +57,22 @@ public class ControllerAdvisor {
                 .body(Collections.singletonMap(MESSAGE, ex.getMessage()));
     }
 
-    @ExceptionHandler(EmailAlreadyExistsException.class)
-    public ResponseEntity<Map<String, String>> handleEmailAlreadyExists(EmailAlreadyExistsException ex) {
+    @ExceptionHandler({EmailAlreadyExistsException.class, DocumentNumberAlreadyExistsException.class})
+    public ResponseEntity<Map<String, String>> handleUserAlreadyExists(RuntimeException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Collections.singletonMap(MESSAGE, ex.getMessage()));
+    }
+
+    @ExceptionHandler(EmployeeDeletionNotAllowedException.class)
+    public ResponseEntity<Map<String, String>> handleEmployeeDeletionNotAllowed(
+            EmployeeDeletionNotAllowedException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Collections.singletonMap(MESSAGE, ex.getMessage()));
+    }
+
+    @ExceptionHandler(UnauthenticatedUserException.class)
+    public ResponseEntity<Map<String, String>> handleUnauthenticated(UnauthenticatedUserException ex) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Collections.singletonMap(MESSAGE, ex.getMessage()));
     }
 

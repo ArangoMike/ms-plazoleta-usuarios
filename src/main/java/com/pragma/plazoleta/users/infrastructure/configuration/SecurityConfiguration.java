@@ -35,6 +35,8 @@ import java.security.interfaces.RSAPublicKey;
 public class SecurityConfiguration {
 
     private static final String ROLE_PREFIX = "ROLE_";
+    private static final String ADMIN = "ADMIN";
+    private static final String OWNER = "OWNER";
     private static final String[] PUBLIC_DOCUMENTATION = {
             "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**"
     };
@@ -54,7 +56,9 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
                         .requestMatchers(PUBLIC_DOCUMENTATION).permitAll()
                         .requestMatchers("/error").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/users/owners").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/users/owners").hasRole(ADMIN)
+                        .requestMatchers(HttpMethod.POST, "/api/v1/users/employees").hasRole(OWNER)
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/users/employees/*").hasRole(OWNER)
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))

@@ -1,10 +1,10 @@
 package com.pragma.plazoleta.users.domain.usecase;
 
 import com.pragma.plazoleta.users.domain.api.ICreateOwnerServicePort;
-import com.pragma.plazoleta.users.domain.exception.EmailAlreadyExistsException;
 import com.pragma.plazoleta.users.domain.exception.UnderageUserException;
 import com.pragma.plazoleta.users.domain.model.Role;
 import com.pragma.plazoleta.users.domain.model.User;
+import com.pragma.plazoleta.users.domain.service.UserUniquenessValidator;
 import com.pragma.plazoleta.users.domain.spi.IPasswordEncoderPort;
 import com.pragma.plazoleta.users.domain.spi.IUserPersistencePort;
 
@@ -18,20 +18,23 @@ public class CreateOwnerUseCase implements ICreateOwnerServicePort {
 
     private final IUserPersistencePort userPersistencePort;
     private final IPasswordEncoderPort passwordEncoderPort;
+    private final UserUniquenessValidator userUniquenessValidator;
     private final Clock clock;
 
     public CreateOwnerUseCase(IUserPersistencePort userPersistencePort,
                               IPasswordEncoderPort passwordEncoderPort,
+                              UserUniquenessValidator userUniquenessValidator,
                               Clock clock) {
         this.userPersistencePort = userPersistencePort;
         this.passwordEncoderPort = passwordEncoderPort;
+        this.userUniquenessValidator = userUniquenessValidator;
         this.clock = clock;
     }
 
     @Override
     public User createOwner(User user) {
         validateIsAdult(user.getBirthDate());
-        validateEmailIsAvailable(user.getEmail());
+        userUniquenessValidator.validate(user);
 
         user.setRole(Role.OWNER);
         user.setPassword(passwordEncoderPort.encode(user.getPassword()));
@@ -43,12 +46,6 @@ public class CreateOwnerUseCase implements ICreateOwnerServicePort {
         int age = Period.between(birthDate, LocalDate.now(clock)).getYears();
         if (age < MINIMUM_AGE) {
             throw new UnderageUserException();
-        }
-    }
-
-    private void validateEmailIsAvailable(String email) {
-        if (userPersistencePort.existsByEmail(email)) {
-            throw new EmailAlreadyExistsException();
         }
     }
 }

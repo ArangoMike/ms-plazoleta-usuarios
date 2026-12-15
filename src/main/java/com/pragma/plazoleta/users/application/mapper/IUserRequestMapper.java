@@ -1,5 +1,6 @@
 package com.pragma.plazoleta.users.application.mapper;
 
+import com.pragma.plazoleta.users.application.dto.request.CreateEmployeeRequestDto;
 import com.pragma.plazoleta.users.application.dto.request.CreateOwnerRequestDto;
 import com.pragma.plazoleta.users.domain.model.User;
 import org.mapstruct.Mapper;
@@ -10,4 +11,6 @@ import org.mapstruct.ReportingPolicy;
         unmappedSourcePolicy = ReportingPolicy.IGNORE)
 public interface IUserRequestMapper {
     User toUser(CreateOwnerRequestDto requestDto);
+
+    User toUser(CreateEmployeeRequestDto requestDto);
 }

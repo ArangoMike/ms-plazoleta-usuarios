@@ -37,7 +37,7 @@ public class UserEntity {
     @Column(nullable = false, length = 13)
     private String phone;
 
-    @Column(nullable = false)
+    @Column
     private LocalDate birthDate;
 
     @Column(nullable = false, unique = true, length = 100)
@@ -49,4 +49,7 @@ public class UserEntity {
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "role_id")
     private RoleEntity role;
+
+    @Column(name = "created_by")
+    private Long createdBy;
 }

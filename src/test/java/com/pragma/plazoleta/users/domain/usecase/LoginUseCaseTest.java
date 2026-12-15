@@ -77,6 +77,6 @@ class LoginUseCaseTest {
 
     private User owner() {
         return new User(7L, "Ana", "Pérez", "1020304050", "+573005698325",
-                LocalDate.of(1995, 5, 20), EMAIL, HASHED_PASSWORD, Role.OWNER);
+                LocalDate.of(1995, 5, 20), EMAIL, HASHED_PASSWORD, Role.OWNER, null);
     }
 }

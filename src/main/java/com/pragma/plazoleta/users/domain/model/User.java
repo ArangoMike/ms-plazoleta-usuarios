@@ -22,4 +22,9 @@ public class User {
     private String email;
     private String password;
     private Role role;
+    private Long createdBy;
+
+    public boolean isEmployeeCreatedBy(Long ownerId) {
+        return role == Role.EMPLOYEE && createdBy != null && createdBy.equals(ownerId);
+    }
 }
