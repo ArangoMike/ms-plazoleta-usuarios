@@ -12,6 +12,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -28,6 +29,18 @@ class UserRestControllerSecurityTest {
               "phone": "+573005698325",
               "birthDate": "1995-05-20",
               "email": "ana@correo.com",
+              "password": "secret123"
+            }
+            """;
+
+    private static final String EMPLOYEES_URL = "/api/v1/users/employees";
+    private static final String VALID_EMPLOYEE_JSON = """
+            {
+              "firstName": "Luis",
+              "lastName": "Gómez",
+              "documentNumber": "1122334455",
+              "phone": "+573001112233",
+              "email": "luis@correo.com",
               "password": "secret123"
             }
             """;
@@ -62,5 +75,37 @@ class UserRestControllerSecurityTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(VALID_OWNER_JSON))
                 .andExpect(status().isCreated());
+    }
+
+    @Test
+    void createEmployee_withAdminRole_returns403() throws Exception {
+        mockMvc.perform(post(EMPLOYEES_URL)
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_EMPLOYEE_JSON))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void createEmployee_withOwnerRole_returns201() throws Exception {
+        mockMvc.perform(post(EMPLOYEES_URL)
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_OWNER")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_EMPLOYEE_JSON))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void deleteEmployee_withEmployeeRole_returns403() throws Exception {
+        mockMvc.perform(delete(EMPLOYEES_URL + "/10")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_EMPLOYEE"))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void deleteEmployee_withOwnerRole_returns204() throws Exception {
+        mockMvc.perform(delete(EMPLOYEES_URL + "/10")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_OWNER"))))
+                .andExpect(status().isNoContent());
     }
 }
