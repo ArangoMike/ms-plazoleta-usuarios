@@ -1,5 +1,6 @@
 package com.pragma.plazoleta.users.infrastructure.configuration;
 
+import com.pragma.plazoleta.users.domain.api.ICreateCustomerServicePort;
 import com.pragma.plazoleta.users.domain.api.ICreateEmployeeServicePort;
 import com.pragma.plazoleta.users.domain.api.ICreateOwnerServicePort;
 import com.pragma.plazoleta.users.domain.api.IDeleteEmployeeServicePort;
@@ -10,6 +11,7 @@ import com.pragma.plazoleta.users.domain.spi.IAuthenticatedUserPort;
 import com.pragma.plazoleta.users.domain.spi.IPasswordEncoderPort;
 import com.pragma.plazoleta.users.domain.spi.ITokenGeneratorPort;
 import com.pragma.plazoleta.users.domain.spi.IUserPersistencePort;
+import com.pragma.plazoleta.users.domain.usecase.CreateCustomerUseCase;
 import com.pragma.plazoleta.users.domain.usecase.CreateEmployeeUseCase;
 import com.pragma.plazoleta.users.domain.usecase.CreateOwnerUseCase;
 import com.pragma.plazoleta.users.domain.usecase.DeleteEmployeeUseCase;
@@ -79,6 +81,12 @@ public class BeanConfiguration {
     public ICreateEmployeeServicePort createEmployeeServicePort() {
         return new CreateEmployeeUseCase(userPersistencePort(), passwordEncoderPort(),
                 userUniquenessValidator(), authenticatedUserPort());
+    }
+
+    @Bean
+    public ICreateCustomerServicePort createCustomerServicePort() {
+        return new CreateCustomerUseCase(userPersistencePort(), passwordEncoderPort(),
+                userUniquenessValidator());
     }
 
     @Bean

@@ -1,5 +1,6 @@
 package com.pragma.plazoleta.users.infrastructure.input.rest;
 
+import com.pragma.plazoleta.users.application.dto.request.CreateCustomerRequestDto;
 import com.pragma.plazoleta.users.application.dto.request.CreateEmployeeRequestDto;
 import com.pragma.plazoleta.users.application.dto.request.CreateOwnerRequestDto;
 import com.pragma.plazoleta.users.application.dto.response.UserResponseDto;
@@ -7,6 +8,7 @@ import com.pragma.plazoleta.users.application.handler.IUserHandler;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -66,6 +68,21 @@ public class UserRestController {
             @Valid @RequestBody CreateEmployeeRequestDto requestDto) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(userHandler.createEmployee(requestDto));
+    }
+
+    @Operation(summary = "Crear una cuenta de cliente",
+            description = "Público: cualquier persona puede registrarse sin iniciar sesión. El rol CLIENTE lo "
+                    + "asigna el sistema; no se recibe en la petición. Para operar después, el cliente inicia "
+                    + "sesión en /api/v1/auth/login.")
+    @ApiResponse(responseCode = "201", description = "Cliente creado")
+    @ApiResponse(responseCode = "400", description = "Datos inválidos", content = @Content)
+    @ApiResponse(responseCode = "409", description = "El correo o el documento ya están registrados", content = @Content)
+    @SecurityRequirements
+    @PostMapping("/customers")
+    public ResponseEntity<UserResponseDto> createCustomer(
+            @Valid @RequestBody CreateCustomerRequestDto requestDto) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(userHandler.createCustomer(requestDto));
     }
 
     @Operation(summary = "Eliminar un usuario empleado (compensación)",

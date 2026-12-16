@@ -1,11 +1,13 @@
 package com.pragma.plazoleta.users.application.handler.impl;
 
+import com.pragma.plazoleta.users.application.dto.request.CreateCustomerRequestDto;
 import com.pragma.plazoleta.users.application.dto.request.CreateEmployeeRequestDto;
 import com.pragma.plazoleta.users.application.dto.request.CreateOwnerRequestDto;
 import com.pragma.plazoleta.users.application.dto.response.UserResponseDto;
 import com.pragma.plazoleta.users.application.handler.IUserHandler;
 import com.pragma.plazoleta.users.application.mapper.IUserRequestMapper;
 import com.pragma.plazoleta.users.application.mapper.IUserResponseMapper;
+import com.pragma.plazoleta.users.domain.api.ICreateCustomerServicePort;
 import com.pragma.plazoleta.users.domain.api.ICreateEmployeeServicePort;
 import com.pragma.plazoleta.users.domain.api.ICreateOwnerServicePort;
 import com.pragma.plazoleta.users.domain.api.IDeleteEmployeeServicePort;
@@ -22,6 +24,7 @@ public class UserHandler implements IUserHandler {
 
     private final ICreateOwnerServicePort createOwnerServicePort;
     private final ICreateEmployeeServicePort createEmployeeServicePort;
+    private final ICreateCustomerServicePort createCustomerServicePort;
     private final IGetUserServicePort getUserServicePort;
     private final IDeleteEmployeeServicePort deleteEmployeeServicePort;
     private final IUserRequestMapper userRequestMapper;
@@ -41,6 +44,14 @@ public class UserHandler implements IUserHandler {
         User user = userRequestMapper.toUser(requestDto);
         User createdEmployee = createEmployeeServicePort.createEmployee(user);
         return userResponseMapper.toResponse(createdEmployee);
+    }
+
+    @Override
+    @Transactional
+    public UserResponseDto createCustomer(CreateCustomerRequestDto requestDto) {
+        User user = userRequestMapper.toUser(requestDto);
+        User createdCustomer = createCustomerServicePort.createCustomer(user);
+        return userResponseMapper.toResponse(createdCustomer);
     }
 
     @Override
