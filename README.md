@@ -52,6 +52,9 @@ Reporte de cobertura: `build/reports/jacoco/test/html/index.html`
 |---|---|
 | `POST /api/v1/auth/login` | Público |
 | `POST /api/v1/users/owners` | Solo `ADMIN` |
+| `POST /api/v1/users/employees` | Solo `OWNER` (lo invoca Plazoleta) |
+| `DELETE /api/v1/users/employees/{id}` | Solo `OWNER`, sobre empleados creados por él (compensación) |
+| `POST /api/v1/users/customers` | Público (registro de clientes) |
 | `GET /api/v1/users/{id}` | Cualquier usuario autenticado |
 | Swagger (`/swagger-ui.html`, `/v3/api-docs`) | Público |
 
@@ -64,10 +67,6 @@ Respuestas: **401** si el token falta, es inválido o expiró; **403** si el rol
 ## Decisiones técnicas
 - **PostgreSQL en lugar de MySQL:** el reto permite cualquiera de los dos. El cambio solo afecta la capa `infrastructure`, el dominio no depende del motor.
 - **Java 21 y Spring Boot 4.2:** versiones LTS/vigentes con soporte, en lugar de las del arquetipo base (Java 11, Boot 2.7).
-- **Credenciales por variables de entorno:** ningún secreto se versiona. `.env` está ignorado y `.env.example` sirve de plantilla.
-- **`open-in-view` desactivado:** la persistencia no se filtra hasta la capa web.
-- **JWT firmado con RS256 (llaves asimétricas):** este servicio firma con la llave privada y los demás microservicios solo reciben la pública para verificar. Así ningún otro servicio puede emitir tokens (mínimo privilegio), a diferencia de HS256, donde quien verifica también puede firmar.
-- **Autenticación sin estado:** no hay sesión en el servidor; cada petición se valida con la firma y la expiración del token, lo que permite escalar horizontalmente.
 - **Rol en la configuración de seguridad, propiedad en el dominio:** el acceso por rol se declara en la `SecurityFilterChain`; las reglas que dependen de datos del negocio (por ejemplo, ser dueño de un restaurante) viven en los casos de uso.
 
 ## Flujo de trabajo

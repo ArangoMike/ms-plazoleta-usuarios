@@ -1,5 +1,6 @@
 package com.pragma.plazoleta.users.application.mapper;
 
+import com.pragma.plazoleta.users.application.dto.request.CreateCustomerRequestDto;
 import com.pragma.plazoleta.users.application.dto.request.CreateEmployeeRequestDto;
 import com.pragma.plazoleta.users.application.dto.request.CreateOwnerRequestDto;
 import com.pragma.plazoleta.users.domain.model.User;
@@ -13,4 +14,6 @@ public interface IUserRequestMapper {
     User toUser(CreateOwnerRequestDto requestDto);
 
     User toUser(CreateEmployeeRequestDto requestDto);
+
+    User toUser(CreateCustomerRequestDto requestDto);
 }

@@ -13,6 +13,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -41,6 +42,18 @@ class UserRestControllerSecurityTest {
               "documentNumber": "1122334455",
               "phone": "+573001112233",
               "email": "luis@correo.com",
+              "password": "secret123"
+            }
+            """;
+
+    private static final String CUSTOMERS_URL = "/api/v1/users/customers";
+    private static final String VALID_CUSTOMER_JSON = """
+            {
+              "firstName": "Carla",
+              "lastName": "Ríos",
+              "documentNumber": "5566778899",
+              "phone": "+573009998877",
+              "email": "carla@correo.com",
               "password": "secret123"
             }
             """;
@@ -107,5 +120,27 @@ class UserRestControllerSecurityTest {
         mockMvc.perform(delete(EMPLOYEES_URL + "/10")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_OWNER"))))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void createCustomer_withoutToken_returns201() throws Exception {
+        mockMvc.perform(post(CUSTOMERS_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_CUSTOMER_JSON))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void createCustomer_withInvalidData_returns400() throws Exception {
+        mockMvc.perform(post(CUSTOMERS_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_CUSTOMER_JSON.replace("+573009998877", "+57300999887766")))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void getUser_withoutToken_returns401() throws Exception {
+        mockMvc.perform(get("/api/v1/users/1"))
+                .andExpect(status().isUnauthorized());
     }
 }
